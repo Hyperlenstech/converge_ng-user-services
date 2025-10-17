@@ -1,10 +1,10 @@
-package com.converge_ng.converge_ng;
+package com.convergeNG.user_service;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 
 @SpringBootTest
-class ConvergeNgApplicationTests {
+class UserServiceApplicationTests {
 
 	@Test
 	void contextLoads() {
