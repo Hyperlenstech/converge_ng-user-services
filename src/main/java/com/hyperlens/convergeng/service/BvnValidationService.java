@@ -1,0 +1,112 @@
+package com.hyperlens.convergeng.service;
+
+import com.hyperlens.convergeng.config.ThirdPartyApiConfig;
+import com.hyperlens.convergeng.dto.BvnValidationRequest;
+import com.hyperlens.convergeng.dto.BvnValidationResponse;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.*;
+import org.springframework.stereotype.Service;
+import org.springframework.web.client.RestClientException;
+import org.springframework.web.client.RestTemplate;
+
+import java.util.HashMap;
+import java.util.Map;
+
+@Service
+public class BvnValidationService {
+    
+    private static final Logger logger = LoggerFactory.getLogger(BvnValidationService.class);
+    
+    @Autowired
+    private RestTemplate restTemplate;
+    
+    @Autowired
+    private ThirdPartyApiConfig apiConfig;
+    
+    public BvnValidationResponse validateBvn(BvnValidationRequest request) {
+        if (!apiConfig.isEnableValidation()) {
+            logger.info("BVN validation is disabled, returning mock validation");
+            return createMockBvnValidationResponse(request);
+        }
+        
+        try {
+            // Prepare request headers
+            HttpHeaders headers = new HttpHeaders();
+            headers.setContentType(MediaType.APPLICATION_JSON);
+            headers.set("Authorization", "Bearer " + apiConfig.getApiKey());
+            headers.set("X-API-Secret", apiConfig.getSecretKey());
+            
+            // Prepare request body
+            Map<String, Object> requestBody = new HashMap<>();
+            requestBody.put("bvn", request.getBvn());
+            requestBody.put("firstName", request.getFirstName());
+            requestBody.put("lastName", request.getLastName());
+            requestBody.put("phone", request.getPhone());
+            requestBody.put("environment", apiConfig.getEnvironment());
+            
+            HttpEntity<Map<String, Object>> entity = new HttpEntity<>(requestBody, headers);
+            
+            logger.info("Calling BVN validation API for BVN: {}", request.getBvn());
+            
+            // Make API call
+            ResponseEntity<Map> response = restTemplate.exchange(
+                apiConfig.getBvnValidationUrl(),
+                HttpMethod.POST,
+                entity,
+                Map.class
+            );
+            
+            if (response.getStatusCode() == HttpStatus.OK && response.getBody() != null) {
+                return processBvnValidationResponse(response.getBody(), request);
+            } else {
+                logger.error("BVN validation API returned unexpected status: {}", response.getStatusCode());
+                return new BvnValidationResponse(false, "BVN validation service unavailable", "ERROR");
+            }
+            
+        } catch (RestClientException e) {
+            logger.error("Error calling BVN validation API: {}", e.getMessage(), e);
+            return new BvnValidationResponse(false, "BVN validation service error", "ERROR");
+        } catch (Exception e) {
+            logger.error("Unexpected error during BVN validation: {}", e.getMessage(), e);
+            return new BvnValidationResponse(false, "BVN validation failed", "ERROR");
+        }
+    }
+    
+    private BvnValidationResponse processBvnValidationResponse(Map<String, Object> responseBody, BvnValidationRequest request) {
+        try {
+            // Parse response from third-party API
+            String status = (String) responseBody.get("status");
+            String message = (String) responseBody.get("message");
+            Boolean isValid = (Boolean) responseBody.get("valid");
+            
+            if (isValid != null && isValid) {
+                // Extract additional data from API response
+                Map<String, Object> data = (Map<String, Object>) responseBody.get("data");
+                String firstName = data != null ? (String) data.get("firstName") : request.getFirstName();
+                String lastName = data != null ? (String) data.get("lastName") : request.getLastName();
+                String phone = data != null ? (String) data.get("phone") : request.getPhone();
+                String bankName = data != null ? (String) data.get("bankName") : null;
+                String accountNumber = data != null ? (String) data.get("accountNumber") : null;
+                
+                return new BvnValidationResponse(true, message != null ? message : "BVN validated successfully", 
+                                               status != null ? status : "SUCCESS", 
+                                               request.getBvn(), firstName, lastName, phone, bankName, accountNumber);
+            } else {
+                return new BvnValidationResponse(false, message != null ? message : "BVN validation failed", 
+                                               status != null ? status : "FAILED");
+            }
+        } catch (Exception e) {
+            logger.error("Error processing BVN validation response: {}", e.getMessage(), e);
+            return new BvnValidationResponse(false, "Error processing BVN validation response", "ERROR");
+        }
+    }
+    
+    private BvnValidationResponse createMockBvnValidationResponse(BvnValidationRequest request) {
+        // Mock response for testing/development
+        return new BvnValidationResponse(true, "Mock BVN validation successful", "SUCCESS",
+                                       request.getBvn(), request.getFirstName(), request.getLastName(), 
+                                       request.getPhone(), "Mock Bank", "1234567890");
+    }
+}

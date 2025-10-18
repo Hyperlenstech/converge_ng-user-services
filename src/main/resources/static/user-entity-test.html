@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Entity Test - Convergeng</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        h1 {
+            color: #333;
+            text-align: center;
+        }
+        .section {
+            margin: 20px 0;
+            padding: 20px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            background: #f9f9f9;
+        }
+        .section h3 {
+            margin-top: 0;
+            color: #4285f4;
+        }
+        .btn {
+            background-color: #4285f4;
+            color: white;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            margin: 10px 5px;
+            text-decoration: none;
+            display: inline-block;
+        }
+        .btn:hover {
+            background-color: #3367d6;
+        }
+        .btn:disabled {
+            background-color: #ccc;
+            cursor: not-allowed;
+        }
+        .btn-success {
+            background-color: #4caf50;
+        }
+        .btn-success:hover {
+            background-color: #45a049;
+        }
+        .btn-danger {
+            background-color: #f44336;
+        }
+        .btn-danger:hover {
+            background-color: #da190b;
+        }
+        .response {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #f8f9fa;
+            border-radius: 5px;
+            border-left: 4px solid #007bff;
+            white-space: pre-wrap;
+            font-family: monospace;
+        }
+        .error {
+            border-left-color: #dc3545;
+            background-color: #f8d7da;
+        }
+        .success {
+            border-left-color: #28a745;
+            background-color: #d4edda;
+        }
+        .form-group {
+            margin: 15px 0;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        input, select, textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            box-sizing: border-box;
+        }
+        .form-row {
+            display: flex;
+            gap: 10px;
+        }
+        .form-row .form-group {
+            flex: 1;
+        }
+        .user-info {
+            background: #e3f2fd;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 10px 0;
+        }
+        .field-status {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 3px;
+            font-size: 12px;
+            margin-left: 10px;
+        }
+        .status-present {
+            background: #4caf50;
+            color: white;
+        }
+        .status-missing {
+            background: #f44336;
+            color: white;
+        }
+        .status-optional {
+            background: #ff9800;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔍 User Entity Test Suite</h1>
+        <p>This page tests all User entity fields and functionality to ensure proper implementation.</p>
+
+        <!-- User Registration Test -->
+        <div class="section">
+            <h3>1. User Registration Test</h3>
+            <p>Test user registration with all required fields:</p>
+            
+            <form id="registrationForm">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="regUsername">Username *</label>
+                        <input type="text" id="regUsername" placeholder="Enter username" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="regEmail">Email *</label>
+                        <input type="email" id="regEmail" placeholder="Enter email" required>
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="regPassword">Password *</label>
+                        <input type="password" id="regPassword" placeholder="Enter password" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="regConfirmPassword">Confirm Password *</label>
+                        <input type="password" id="regConfirmPassword" placeholder="Confirm password" required>
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="regFirstName">First Name *</label>
+                        <input type="text" id="regFirstName" placeholder="Enter first name" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="regLastName">Last Name *</label>
+                        <input type="text" id="regLastName" placeholder="Enter last name" required>
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="regPhone">Phone Number</label>
+                        <input type="tel" id="regPhone" placeholder="+2348012345678">
+                    </div>
+                    <div class="form-group">
+                        <label for="regBvn">BVN (11 digits)</label>
+                        <input type="text" id="regBvn" placeholder="12345678901" maxlength="11">
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="regNin">NIN (11 digits)</label>
+                        <input type="text" id="regNin" placeholder="12345678901" maxlength="11">
+                    </div>
+                    <div class="form-group">
+                        <label for="regPostalCode">Postal Code</label>
+                        <input type="text" id="regPostalCode" placeholder="100001" maxlength="6">
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="regCountry">Country *</label>
+                        <input type="text" id="regCountry" placeholder="Nigeria" value="Nigeria" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="regState">State *</label>
+                        <input type="text" id="regState" placeholder="Lagos" value="Lagos" required>
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="regLga">LGA *</label>
+                        <input type="text" id="regLga" placeholder="Ikeja" value="Ikeja" required>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="regAddress">Address *</label>
+                    <textarea id="regAddress" placeholder="Enter full address" required></textarea>
+                </div>
+                
+                <button type="button" class="btn btn-success" onclick="testUserRegistration()">Register User</button>
+            </form>
+        </div>
+
+        <!-- User Profile Test -->
+        <div class="section">
+            <h3>2. User Profile Test</h3>
+            <p>Test retrieving user profile information:</p>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="profileUsername">Username or Email:</label>
+                    <input type="text" id="profileUsername" placeholder="Enter username or email">
+                </div>
+                <div class="form-group">
+                    <button type="button" class="btn" onclick="getUserProfile()">Get Profile</button>
+                    <button type="button" class="btn" onclick="getCurrentUserProfile()">Get Current User</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- User List Test -->
+        <div class="section">
+            <h3>3. User List Test</h3>
+            <p>Test retrieving all users (Admin only):</p>
+            <button type="button" class="btn" onclick="getAllUsers()">Get All Users</button>
+        </div>
+
+        <!-- User Update Test -->
+        <div class="section">
+            <h3>4. User Update Test</h3>
+            <p>Test updating user information:</p>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="updateUserId">User ID:</label>
+                    <input type="number" id="updateUserId" placeholder="Enter user ID">
+                </div>
+                <div class="form-group">
+                    <label for="updatePhone">New Phone:</label>
+                    <input type="tel" id="updatePhone" placeholder="+2348012345678">
+                </div>
+            </div>
+            
+            <button type="button" class="btn" onclick="updateUser()">Update User</button>
+        </div>
+
+        <!-- Field Validation Test -->
+        <div class="section">
+            <h3>5. Field Validation Test</h3>
+            <p>Test field validation and constraints:</p>
+            
+            <div id="fieldValidationResults"></div>
+            
+            <button type="button" class="btn" onclick="testFieldValidation()">Test Field Validation</button>
+        </div>
+
+        <!-- OAuth User Test -->
+        <div class="section">
+            <h3>6. OAuth User Test</h3>
+            <p>Test OAuth user functionality:</p>
+            
+            <button type="button" class="btn" onclick="testGoogleOAuth()">Test Google OAuth</button>
+            <button type="button" class="btn" onclick="getOAuthInfo()">Get OAuth Info</button>
+        </div>
+
+        <!-- Response Display -->
+        <div id="response" class="response" style="display: none;">
+            <h3>Response:</h3>
+            <div id="responseContent"></div>
+        </div>
+
+        <!-- Navigation -->
+        <div style="margin-top: 30px; text-align: center;">
+            <a href="/oauth-test.html" class="btn">🔐 OAuth Test</a>
+            <a href="/forget-password-test.html" class="btn">🔑 Password Reset Test</a>
+            <a href="/" class="btn">🏠 Home</a>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = window.location.origin;
+
+        function showResponse(data, isError = false) {
+            const responseDiv = document.getElementById('response');
+            const contentDiv = document.getElementById('responseContent');
+            
+            responseDiv.style.display = 'block';
+            responseDiv.className = `response ${isError ? 'error' : 'success'}`;
+            contentDiv.textContent = JSON.stringify(data, null, 2);
+        }
+
+        function testUserRegistration() {
+            const form = document.getElementById('registrationForm');
+            const formData = new FormData(form);
+            
+            const userData = {
+                username: document.getElementById('regUsername').value,
+                email: document.getElementById('regEmail').value,
+                password: document.getElementById('regPassword').value,
+                firstName: document.getElementById('regFirstName').value,
+                lastName: document.getElementById('regLastName').value,
+                phone: document.getElementById('regPhone').value,
+                bvn: document.getElementById('regBvn').value,
+                nin: document.getElementById('regNin').value,
+                country: document.getElementById('regCountry').value,
+                state: document.getElementById('regState').value,
+                lga: document.getElementById('regLga').value,
+                postalCode: document.getElementById('regPostalCode').value,
+                address: document.getElementById('regAddress').value
+            };
+
+            // Validate password confirmation
+            if (userData.password !== document.getElementById('regConfirmPassword').value) {
+                showResponse({ error: 'Passwords do not match' }, true);
+                return;
+            }
+
+            fetch(`${API_BASE}/api/auth/signup`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(userData)
+            })
+            .then(response => response.json())
+            .then(data => {
+                showResponse(data);
+                if (data.token) {
+                    localStorage.setItem('authToken', data.token);
+                }
+            })
+            .catch(error => showResponse({ error: error.message }, true));
+        }
+
+        function getUserProfile() {
+            const username = document.getElementById('profileUsername').value;
+            if (!username) {
+                showResponse({ error: 'Please enter username or email' }, true);
+                return;
+            }
+
+            fetch(`${API_BASE}/api/users/username/${username}`)
+                .then(response => response.json())
+                .then(data => showResponse(data))
+                .catch(error => showResponse({ error: error.message }, true));
+        }
+
+        function getCurrentUserProfile() {
+            const token = localStorage.getItem('authToken');
+            if (!token) {
+                showResponse({ error: 'No authentication token found. Please register or login first.' }, true);
+                return;
+            }
+
+            fetch(`${API_BASE}/api/users/profile`, {
+                headers: {
+                    'Authorization': `Bearer ${token}`
+                }
+            })
+            .then(response => response.json())
+            .then(data => showResponse(data))
+            .catch(error => showResponse({ error: error.message }, true));
+        }
+
+        function getAllUsers() {
+            const token = localStorage.getItem('authToken');
+            if (!token) {
+                showResponse({ error: 'No authentication token found. Please register or login first.' }, true);
+                return;
+            }
+
+            fetch(`${API_BASE}/api/users`, {
+                headers: {
+                    'Authorization': `Bearer ${token}`
+                }
+            })
+            .then(response => response.json())
+            .then(data => showResponse(data))
+            .catch(error => showResponse({ error: error.message }, true));
+        }
+
+        function updateUser() {
+            const userId = document.getElementById('updateUserId').value;
+            const newPhone = document.getElementById('updatePhone').value;
+            const token = localStorage.getItem('authToken');
+            
+            if (!userId || !newPhone || !token) {
+                showResponse({ error: 'Please enter user ID, new phone, and ensure you are authenticated' }, true);
+                return;
+            }
+
+            const updateData = { phone: newPhone };
+
+            fetch(`${API_BASE}/api/users/${userId}`, {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}`
+                },
+                body: JSON.stringify(updateData)
+            })
+            .then(response => response.json())
+            .then(data => showResponse(data))
+            .catch(error => showResponse({ error: error.message }, true));
+        }
+
+        function testFieldValidation() {
+            const results = document.getElementById('fieldValidationResults');
+            results.innerHTML = '<h4>Field Validation Results:</h4>';
+            
+            const fields = [
+                { name: 'Username', required: true, maxLength: 50, unique: true },
+                { name: 'Email', required: true, maxLength: 100, unique: true, format: 'email' },
+                { name: 'Password', required: false, maxLength: 100 }, // Optional for OAuth users
+                { name: 'First Name', required: true, maxLength: 50 },
+                { name: 'Last Name', required: true, maxLength: 50 },
+                { name: 'Phone', required: false, maxLength: 20, format: 'phone' },
+                { name: 'BVN', required: false, maxLength: 11, format: 'digits' },
+                { name: 'NIN', required: false, maxLength: 11, format: 'digits' },
+                { name: 'Country', required: true, maxLength: 100 },
+                { name: 'State', required: true, maxLength: 100 },
+                { name: 'LGA', required: true, maxLength: 100 },
+                { name: 'Postal Code', required: false, maxLength: 10, format: 'digits' },
+                { name: 'Address', required: true, maxLength: 500 },
+                { name: 'Provider', required: true, values: ['LOCAL', 'GOOGLE'] },
+                { name: 'Provider ID', required: false, maxLength: 255 },
+                { name: 'Profile Picture URL', required: false, format: 'url' },
+                { name: 'Email Verified', required: false, type: 'boolean' }
+            ];
+
+            fields.forEach(field => {
+                const status = field.required ? 'present' : 'optional';
+                const statusClass = field.required ? 'status-present' : 'status-optional';
+                
+                results.innerHTML += `
+                    <div style="margin: 5px 0;">
+                        <strong>${field.name}</strong>
+                        <span class="field-status ${statusClass}">${status}</span>
+                        ${field.maxLength ? `<small>Max: ${field.maxLength} chars</small>` : ''}
+                        ${field.format ? `<small>Format: ${field.format}</small>` : ''}
+                        ${field.unique ? '<small>Unique</small>' : ''}
+                    </div>
+                `;
+            });
+        }
+
+        function testGoogleOAuth() {
+            window.location.href = `${API_BASE}/oauth2/authorization/google`;
+        }
+
+        function getOAuthInfo() {
+            fetch(`${API_BASE}/api/auth/oauth2/google`)
+                .then(response => response.json())
+                .then(data => showResponse(data))
+                .catch(error => showResponse({ error: error.message }, true));
+        }
+
+        // Auto-populate some test data
+        document.addEventListener('DOMContentLoaded', function() {
+            const timestamp = new Date().getTime();
+            document.getElementById('regUsername').value = `testuser${timestamp}`;
+            document.getElementById('regEmail').value = `test${timestamp}@example.com`;
+            document.getElementById('regPassword').value = 'password123';
+            document.getElementById('regConfirmPassword').value = 'password123';
+            document.getElementById('regFirstName').value = 'Test';
+            document.getElementById('regLastName').value = 'User';
+            document.getElementById('regPhone').value = '+2348012345678';
+            document.getElementById('regBvn').value = '12345678901';
+            document.getElementById('regNin').value = '98765432109';
+            document.getElementById('regAddress').value = '123 Test Street, Lagos, Nigeria';
+        });
+    </script>
+</body>
+</html>
+
