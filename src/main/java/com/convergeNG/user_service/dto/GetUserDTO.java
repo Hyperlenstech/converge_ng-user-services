@@ -1,0 +1,42 @@
+package com.convergeNG.user_service.dto;
+
+import jakarta.validation.constraints.*;
+import lombok.*;
+
+@Data
+@ToString
+@NoArgsConstructor
+@AllArgsConstructor
+public class GetUserDTO {
+
+    @NotBlank(message = "Email is required")
+    @Email(message = "Email should be valid")
+    private String email;
+
+    private String username;
+
+    @Size(max = 50)
+    private String first_name;
+    @Size(max = 50)
+    private String last_name;
+
+    @Pattern(regexp = "^[0-9]{10,15}$", message = "Phone number must be between 10 to 15 digits")
+    private String phone_number;
+
+    @Size(max = 11)
+    @Pattern(regexp = "^\\d{11}$", message = "BVN must be exactly 11 digits")
+    private String bvn;
+
+    @Pattern(regexp = "^\\d{11}$", message = "NIN must be exactly 11 digits")
+    private String nin;
+    
+    @Size(max = 10)
+    @Pattern(regexp = "^\\d{5,6}$", message = "Postal code must be 5-6 digits")
+    private String postalCode;
+
+    private String address;
+    private String country;
+    private String state;
+    private String lgas;
+
+}

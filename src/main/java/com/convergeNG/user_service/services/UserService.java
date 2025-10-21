@@ -1,83 +1,274 @@
 package com.convergeNG.user_service.services;
 
+import java.time.Instant;
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Optional;
+
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
-import com.convergeNG.user_service.DTO.RegisterUserDTO;
-import com.convergeNG.user_service.mapper.UserMapper;
-import com.convergeNG.user_service.models.Country;
-import com.convergeNG.user_service.models.LocalGovt;
-import com.convergeNG.user_service.models.State;
-import com.convergeNG.user_service.models.User;
-import com.convergeNG.user_service.repositories.CountryRepository;
-import com.convergeNG.user_service.repositories.LocalGovtRepository;
-import com.convergeNG.user_service.repositories.StateRepository;
+import com.convergeNG.user_service.dto.GetUserDTO;
+import com.convergeNG.user_service.dto.ResponseDTO.GenericResponse;
+import com.convergeNG.user_service.dto.ResponseDTO.UserResponse;
+import com.convergeNG.user_service.entity.User;
+import com.convergeNG.user_service.mapper.GenericMapper;
 import com.convergeNG.user_service.repositories.UserRepository;
 
+import lombok.RequiredArgsConstructor;
+
 @Service
+@RequiredArgsConstructor
 public class UserService {
     @Autowired
     private UserRepository userRepository;
 
-    @Autowired
-    private CountryRepository countryRepository;
-
-    @Autowired
-    private StateRepository stateRepository;
-
-    @Autowired
-    private LocalGovtRepository localGovtRepository;
-
-    @Autowired
-    private UserMapper userMapper;
+    private final GenericMapper mapper;
 
     @Autowired
     private PasswordEncoder passwordEncoder;
 
-    public User registerUser(RegisterUserDTO dto) {
-        // FIXME: Handle profile image upload later
+    public boolean checkPassword(String rawPassword, String encodedPassword) {
+        return passwordEncoder.matches(rawPassword, encodedPassword);
+    }
+
+    // ✅ Use constructor injection — cleaner and testable
+    // public UserService(UserRepository userRepository,
+    // PasswordEncoder passwordEncoder) {
+    // this.userRepository = userRepository;
+    // this.passwordEncoder = passwordEncoder;
+    // }
+
+    public UserDetails loadUserByUsername(String username) throws
+    UsernameNotFoundException {
+    User user = userRepository.findByUsernameOrEmail(username, username)
+    .orElseThrow(() -> new UsernameNotFoundException("User not found: " +
+    username));
+
+    String password = user.getPassword();
+    if (password == null) {
+    password = "{noop}OAUTH_USER";
+    }
+
+    return org.springframework.security.core.userdetails.User.builder()
+    .username(user.getUsername())
+    .password(password)
+    .authorities(user.getRole().name())
+    .build();
+    }
+
+    public User createUser(User user) {
+        if (userRepository.existsByUsername(user.getUsername())) {
+            throw new RuntimeException("Username is already taken!");
+        }
+
+        if (userRepository.existsByEmail(user.getEmail())) {
+            throw new RuntimeException("Email is already in use!");
+        }
+
+        if (user.getPassword() != null) {
+            user.setPassword(passwordEncoder.encode(user.getPassword()));
+        }
+
+        return userRepository.save(user);
+    }
+
+    public GenericResponse<List<UserResponse>> getAllUsers() {
         try {
-            if (userRepository.existsByEmail(dto.getEmail())) {
-                // return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("User already
-                // exists");
-                throw new IllegalArgumentException("User already exists");
-            }
+            List<User> users = userRepository.findAll();
 
-            // Convert DTO → Entity
-            User user = userMapper.dtoToEntity(dto);
+            // Map each user to UserResponseDTO
+            List<UserResponse> userDTOs = mapper.toDtoList(users, UserResponse.class);
 
-            if (dto.getCountryId() != null) {
-                Country country = countryRepository.findById(dto.getCountryId())
-                        .orElseThrow(() -> new IllegalArgumentException("Invalid country ID"));
-                user.setCountry(country);
-            }
-
-            if (dto.getStateId() != null) {
-                State state = stateRepository.findById(dto.getStateId())
-                        .orElseThrow(() -> new IllegalArgumentException("Invalid state ID"));
-                user.setState(state);
-            }
-
-            if (dto.getLocalGovtId() != null) {
-                LocalGovt localGovt = localGovtRepository.findById(dto.getLocalGovtId())
-                        .orElseThrow(() -> new IllegalArgumentException("Invalid local govt ID"));
-                user.setLocal_govt(localGovt);
-            }
-
-            String encodedPassword = passwordEncoder.encode(dto.getPassword());
-            user.setPassword(encodedPassword);
-
-            return userRepository.save(user);
+            return GenericResponse.<List<UserResponse>>builder()
+                    .success(true)
+                    .message(userDTOs.isEmpty() ? "No users found" : "Users retrieved successfully")
+                    .data(userDTOs)
+                    .status(200)
+                    .timestamp(Instant.now())
+                    .build();
         } catch (Exception e) {
-            // return
-            // ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(e.getMessage());
-            throw new RuntimeException("Internal server error: " + e.getMessage());
+            return GenericResponse.<List<UserResponse>>builder()
+                    .success(false)
+                    .data(null)
+                    .message("Internal server error")
+                    .timestamp(Instant.now())
+                    .status(500)
+                    .build();
         }
     }
 
-    public boolean checkPassword(String rawPassword, String encodedPassword) {
-        return passwordEncoder.matches(rawPassword, encodedPassword);
+    public GenericResponse<UserResponse> getUserById(Long id) {
+        try {
+            Optional<User> user = userRepository.findById(id);
+            if (user.isEmpty()) {
+                return GenericResponse.<UserResponse>builder()
+                        .success(false)
+                        .data(null)
+                        .message("User not found")
+                        .timestamp(Instant.now())
+                        .status(404)
+                        .build();
+            }
+
+            UserResponse responseDTO = mapper.toDto(user.get(), UserResponse.class);
+
+            return GenericResponse.<UserResponse>builder()
+                    .success(false)
+                    .data(responseDTO)
+                    .message("Users found(s)")
+                    .timestamp(Instant.now())
+                    .status(200)
+                    .build();
+        } catch (Exception e) {
+            return GenericResponse.<UserResponse>builder()
+                    .success(false)
+                    .data(null)
+                    .message("Internal server error")
+                    .timestamp(Instant.now())
+                    .status(500)
+                    .build();
+        }
+    }
+
+    public GenericResponse<UserResponse> getUserByUsername(String username) {
+        try {
+            Optional<User> user = userRepository.findByUsername(username);
+            if (user.isEmpty()) {
+                return GenericResponse.<UserResponse>builder()
+                        .success(false)
+                        .data(null)
+                        .message("User not found")
+                        .timestamp(Instant.now())
+                        .status(404)
+                        .build();
+            }
+
+            UserResponse responseDTO = mapper.toDto(user.get(), UserResponse.class);
+
+            return GenericResponse.<UserResponse>builder()
+                    .success(false)
+                    .data(responseDTO)
+                    .message("Users found(s)")
+                    .timestamp(Instant.now())
+                    .status(200)
+                    .build();
+        } catch (Exception e) {
+            return GenericResponse.<UserResponse>builder()
+                    .success(false)
+                    .data(null)
+                    .message("Internal server error")
+                    .timestamp(Instant.now())
+                    .status(500)
+                    .build();
+        }
+    }
+
+    public GenericResponse<UserResponse> getUserByEmail(String email) {
+
+        try {
+            Optional<User> user = userRepository.findByEmail(email);
+            if (user.isEmpty()) {
+                return GenericResponse.<UserResponse>builder()
+                        .success(false)
+                        .data(null)
+                        .message("User not found")
+                        .timestamp(Instant.now())
+                        .status(404)
+                        .build();
+            }
+
+            UserResponse responseDTO = mapper.toDto(user.get(), UserResponse.class);
+
+            return GenericResponse.<UserResponse>builder()
+                    .success(false)
+                    .data(responseDTO)
+                    .message("Users found(s)")
+                    .timestamp(Instant.now())
+                    .status(200)
+                    .build();
+        } catch (Exception e) {
+            return GenericResponse.<UserResponse>builder()
+                    .success(false)
+                    .data(null)
+                    .message("Internal server error")
+                    .timestamp(Instant.now())
+                    .status(500)
+                    .build();
+        }
+    }
+
+    public GenericResponse<UserResponse> updateUser(GetUserDTO dto) {
+        try {
+            Optional<User> user = userRepository.findByEmail(dto.getEmail());
+
+            if (user.isEmpty()) {
+                return GenericResponse.<UserResponse>builder()
+                        .success(false)
+                        .data(null)
+                        .message("User not found")
+                        .timestamp(Instant.now())
+                        .status(404)
+                        .build();
+            }
+
+            User updatedUser = mapper.toEntity(dto, User.class);
+            updatedUser.setUpdatedAt(LocalDateTime.now());
+
+            return GenericResponse.<UserResponse>builder()
+                    .success(true)
+                    .message("User updated successfully")
+                    .data(mapper.toDto(updatedUser, UserResponse.class))
+                    .timestamp(Instant.now())
+                    .status(200)
+                    .build();
+        } catch (Exception e) {
+            return GenericResponse.<UserResponse>builder()
+                    .success(false)
+                    .data(null)
+                    .message("Internal server error")
+                    .timestamp(Instant.now())
+                    .status(500)
+                    .build();
+        }
+    }
+
+    public GenericResponse<UserResponse> deleteUser(Long id) {
+
+        try {
+            Optional<User> user = userRepository.findById(id);
+
+            if (user.isEmpty()) {
+                return GenericResponse.<UserResponse>builder()
+                        .success(false)
+                        .data(null)
+                        .message("User not found")
+                        .timestamp(Instant.now())
+                        .status(404)
+                        .build();
+            }
+
+            userRepository.deleteById(id);
+
+            return GenericResponse.<UserResponse>builder()
+                    .success(true)
+                    .message("User updated successfully")
+                    .data(null)
+                    .timestamp(Instant.now())
+                    .status(200)
+                    .build();
+        } catch (Exception e) {
+            return GenericResponse.<UserResponse>builder()
+                    .success(false)
+                    .data(null)
+                    .message("Internal server error")
+                    .timestamp(Instant.now())
+                    .status(500)
+                    .build();
+        }
     }
 
 }
