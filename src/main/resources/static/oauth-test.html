@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Google OAuth Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #333;
+            text-align: center;
+        }
+        .auth-section {
+            margin: 20px 0;
+            padding: 20px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+        .btn {
+            background-color: #4285f4;
+            color: white;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            margin: 10px 5px;
+            text-decoration: none;
+            display: inline-block;
+        }
+        .btn:hover {
+            background-color: #3367d6;
+        }
+        .btn-google {
+            background-color: #db4437;
+        }
+        .btn-google:hover {
+            background-color: #c23321;
+        }
+        .response {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #f8f9fa;
+            border-radius: 5px;
+            border-left: 4px solid #007bff;
+        }
+        .error {
+            border-left-color: #dc3545;
+            background-color: #f8d7da;
+        }
+        .success {
+            border-left-color: #28a745;
+            background-color: #d4edda;
+        }
+        .form-group {
+            margin: 15px 0;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            box-sizing: border-box;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔐 Convergeng Authentication Test</h1>
+        
+        <div class="auth-section">
+            <h2>Google OAuth Authentication</h2>
+            <p>Test Google OAuth login functionality:</p>
+            <button class="btn btn-google" onclick="loginWithGoogle()">🔍 Login with Google</button>
+            <button class="btn" onclick="getOAuthInfo()">ℹ️ Get OAuth Info</button>
+            <button class="btn" onclick="getProviders()">📋 Get Available Providers</button>
+        </div>
+
+        <div class="auth-section">
+            <h2>Local Authentication</h2>
+            <p>Test traditional username/password login:</p>
+            <div class="form-group">
+                <label for="username">Username or Email:</label>
+                <input type="text" id="username" placeholder="Enter username or email">
+            </div>
+            <div class="form-group">
+                <label for="password">Password:</label>
+                <input type="password" id="password" placeholder="Enter password">
+            </div>
+            <button class="btn" onclick="loginLocal()">🔑 Login Locally</button>
+        </div>
+
+        <div class="auth-section">
+            <h2>Registration</h2>
+            <p>Test user registration:</p>
+            <div class="form-group">
+                <label for="regUsername">Username:</label>
+                <input type="text" id="regUsername" placeholder="Enter username">
+            </div>
+            <div class="form-group">
+                <label for="regEmail">Email:</label>
+                <input type="email" id="regEmail" placeholder="Enter email">
+            </div>
+            <div class="form-group">
+                <label for="regPassword">Password:</label>
+                <input type="password" id="regPassword" placeholder="Enter password">
+            </div>
+            <div class="form-group">
+                <label for="firstName">First Name:</label>
+                <input type="text" id="firstName" placeholder="Enter first name">
+            </div>
+            <div class="form-group">
+                <label for="lastName">Last Name:</label>
+                <input type="text" id="lastName" placeholder="Enter last name">
+            </div>
+            <button class="btn" onclick="registerUser()">📝 Register User</button>
+        </div>
+
+        <div id="response" class="response" style="display: none;">
+            <h3>Response:</h3>
+            <pre id="responseContent"></pre>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = window.location.origin;
+
+        function showResponse(data, isError = false) {
+            const responseDiv = document.getElementById('response');
+            const contentDiv = document.getElementById('responseContent');
+            
+            responseDiv.style.display = 'block';
+            responseDiv.className = `response ${isError ? 'error' : 'success'}`;
+            contentDiv.textContent = JSON.stringify(data, null, 2);
+        }
+
+        function loginWithGoogle() {
+            window.location.href = `${API_BASE}/oauth2/authorization/google`;
+        }
+
+        async function getOAuthInfo() {
+            try {
+                const response = await fetch(`${API_BASE}/api/auth/oauth2/google`);
+                const data = await response.json();
+                showResponse(data);
+            } catch (error) {
+                showResponse({ error: error.message }, true);
+            }
+        }
+
+        async function getProviders() {
+            try {
+                const response = await fetch(`${API_BASE}/api/auth/providers`);
+                const data = await response.json();
+                showResponse(data);
+            } catch (error) {
+                showResponse({ error: error.message }, true);
+            }
+        }
+
+        async function loginLocal() {
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+
+            if (!username || !password) {
+                showResponse({ error: 'Please enter both username and password' }, true);
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE}/api/auth/signin`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        usernameOrEmail: username,
+                        password: password
+                    })
+                });
+
+                const data = await response.json();
+                showResponse(data);
+            } catch (error) {
+                showResponse({ error: error.message }, true);
+            }
+        }
+
+        async function registerUser() {
+            const username = document.getElementById('regUsername').value;
+            const email = document.getElementById('regEmail').value;
+            const password = document.getElementById('regPassword').value;
+            const firstName = document.getElementById('firstName').value;
+            const lastName = document.getElementById('lastName').value;
+
+            if (!username || !email || !password || !firstName || !lastName) {
+                showResponse({ error: 'Please fill in all required fields' }, true);
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE}/api/auth/signup`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        username: username,
+                        email: email,
+                        password: password,
+                        firstName: firstName,
+                        lastName: lastName,
+                        country: "Nigeria",
+                        state: "Lagos",
+                        lga: "Ikeja",
+                        address: "Test Address"
+                    })
+                });
+
+                const data = await response.json();
+                showResponse(data);
+            } catch (error) {
+                showResponse({ error: error.message }, true);
+            }
+        }
+
+        // Check if we're coming back from OAuth
+        window.addEventListener('load', function() {
+            const urlParams = new URLSearchParams(window.location.search);
+            if (urlParams.get('code')) {
+                showResponse({ message: 'OAuth callback received. Check server logs for authentication result.' });
+            }
+        });
+    </script>
+</body>
+</html>
