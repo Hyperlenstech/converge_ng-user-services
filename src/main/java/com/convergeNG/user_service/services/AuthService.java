@@ -92,14 +92,8 @@ public class AuthService {
                     .status(201)
                     .build();
         } catch (Exception e) {
-            logger.warn("Failed register user to {}: {}", e.getMessage());
-            return GenericResponse.<UserResponse>builder()
-                    .success(false)
-                    .data(null)
-                    .message("Internal server error")
-                    .timestamp(Instant.now())
-                    .status(500)
-                    .build();
+            logger.error("Failed to register user: {}", e.getMessage(), e);
+            throw new RuntimeException("Internal server error", e);
         }
     }
 
@@ -139,8 +133,9 @@ public class AuthService {
                     .timestamp(Instant.now())
                     .status(200)
                     .build();
-        } catch (Exception e) {
-            logger.warn("Failed to login: {}", e.getMessage());
+        } catch (org.springframework.security.core.AuthenticationException e) {
+            // Authentication exceptions are expected for bad credentials; return controlled response
+            logger.warn("Failed to login (authentication failure): {}", e.getMessage());
             return GenericResponse.<UserResponse>builder()
                     .success(false)
                     .data(null)
@@ -148,6 +143,9 @@ public class AuthService {
                     .timestamp(Instant.now())
                     .status(500)
                     .build();
+        } catch (Exception e) {
+            logger.error("Failed to login: {}", e.getMessage(), e);
+            throw new RuntimeException("Internal server error", e);
         }
     }
 }

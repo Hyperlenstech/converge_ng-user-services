@@ -1,5 +1,6 @@
 package com.convergeNG.user_service.exceptions;
 
+import java.time.Instant;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -10,62 +11,96 @@ import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.ResponseStatus;
 
+import com.convergeNG.user_service.dto.ResponseDTO.GenericResponse;
+
 @ControllerAdvice
 public class GlobalExceptionHandler {
 
     @ResponseStatus(HttpStatus.BAD_REQUEST)
     @ExceptionHandler(MethodArgumentNotValidException.class)
-    public ResponseEntity<Map<String, Object>> handleValidationExceptions(MethodArgumentNotValidException ex) {
+    public ResponseEntity<GenericResponse<Object>> handleValidationExceptions(MethodArgumentNotValidException ex) {
         Map<String, String> errors = new HashMap<>();
 
         ex.getBindingResult().getFieldErrors().forEach(error ->
             errors.put(error.getField(), error.getDefaultMessage())
         );
 
-        Map<String, Object> response = new HashMap<>();
-        response.put("status", HttpStatus.BAD_REQUEST.value());
-        response.put("message", "Validation failed");
-        response.put("errors", errors);
+        GenericResponse<Object> response = GenericResponse.<Object>builder()
+                .success(false)
+                .message("Validation failed")
+                .data(errors)
+                .timestamp(Instant.now())
+                .status(HttpStatus.BAD_REQUEST.value())
+                .build();
 
         return new ResponseEntity<>(response, HttpStatus.BAD_REQUEST);
     }
 
     @ExceptionHandler(ResourceNotFoundException.class)
-    public ResponseEntity<Map<String, String>> handleResourceNotFoundException(ResourceNotFoundException ex) {
-        Map<String, String> error = new HashMap<>();
-        error.put("error", ex.getMessage());
-        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(error);
+    public ResponseEntity<GenericResponse<Object>> handleResourceNotFoundException(ResourceNotFoundException ex) {
+        GenericResponse<Object> response = GenericResponse.<Object>builder()
+                .success(false)
+                .message(ex.getMessage())
+                .timestamp(Instant.now())
+                .status(HttpStatus.NOT_FOUND.value())
+                .build();
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
     }
 
     @ExceptionHandler(UserAlreadyExistsException.class)
-    public ResponseEntity<Map<String, String>> handleUserAlreadyExistsException(UserAlreadyExistsException ex) {
-        Map<String, String> error = new HashMap<>();
-        error.put("error", ex.getMessage());
-        return ResponseEntity.status(HttpStatus.CONFLICT).body(error);
+    public ResponseEntity<GenericResponse<Object>> handleUserAlreadyExistsException(UserAlreadyExistsException ex) {
+        GenericResponse<Object> response = GenericResponse.<Object>builder()
+                .success(false)
+                .message(ex.getMessage())
+                .timestamp(Instant.now())
+                .status(HttpStatus.CONFLICT.value())
+                .build();
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(response);
     }
 
      @ExceptionHandler(ValidationException.class)
-    public ResponseEntity<Map<String, Object>> handleValidationException(ValidationException ex) {
-        Map<String, Object> error = new HashMap<>();
-        error.put("error", ex.getMessage());
-        error.put("validationType", ex.getValidationType());
-        error.put("field", ex.getField());
-        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(error);
+    public ResponseEntity<GenericResponse<Object>> handleValidationException(ValidationException ex) {
+        Map<String, Object> details = new HashMap<>();
+        details.put("validationType", ex.getValidationType());
+        details.put("field", ex.getField());
+
+        GenericResponse<Object> response = GenericResponse.<Object>builder()
+                .success(false)
+                .message(ex.getMessage())
+                .data(details)
+                .timestamp(Instant.now())
+                .status(HttpStatus.BAD_REQUEST.value())
+                .build();
+
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(response);
     }
 
     @ExceptionHandler(ThirdPartyApiException.class)
-    public ResponseEntity<Map<String, Object>> handleThirdPartyApiException(ThirdPartyApiException ex) {
-        Map<String, Object> error = new HashMap<>();
-        error.put("error", ex.getMessage());
-        error.put("serviceName", ex.getServiceName());
-        error.put("statusCode", ex.getStatusCode());
-        return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).body(error);
+    public ResponseEntity<GenericResponse<Object>> handleThirdPartyApiException(ThirdPartyApiException ex) {
+        Map<String, Object> details = new HashMap<>();
+        details.put("serviceName", ex.getServiceName());
+        details.put("statusCode", ex.getStatusCode());
+
+        GenericResponse<Object> response = GenericResponse.<Object>builder()
+                .success(false)
+                .message(ex.getMessage())
+                .data(details)
+                .timestamp(Instant.now())
+                .status(HttpStatus.SERVICE_UNAVAILABLE.value())
+                .build();
+
+        return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).body(response);
     }
 
     @ExceptionHandler(RuntimeException.class)
-    public ResponseEntity<Map<String, String>> handleRuntimeException(RuntimeException ex) {
-        Map<String, String> error = new HashMap<>();
-        error.put("error", ex.getMessage());
-        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(error);
+    public ResponseEntity<GenericResponse<Object>> handleRuntimeException(RuntimeException ex) {
+        GenericResponse<Object> response = GenericResponse.<Object>builder()
+                .success(false)
+                .message(ex.getMessage() != null ? ex.getMessage() : "Internal server error")
+                .timestamp(Instant.now())
+                .status(HttpStatus.INTERNAL_SERVER_ERROR.value())
+                .build();
+
+        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(response);
     }
 }

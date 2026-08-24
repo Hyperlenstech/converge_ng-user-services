@@ -108,13 +108,7 @@ public class ForgetPasswordService {
 
         } catch (Exception e) {
             logger.error("Error initiating forget password for {}: {}", request.getEmail(), e.getMessage(), e);
-            return GenericResponse.<ForgetPasswordResponse>builder()
-                    .success(false)
-                    .data(null)
-                    .message("Internal server error")
-                    .timestamp(Instant.now())
-                    .status(500)
-                    .build();
+            throw new RuntimeException("Internal server error", e);
         }
     }
 
@@ -168,13 +162,7 @@ public class ForgetPasswordService {
 
         } catch (Exception e) {
             logger.error("Error verifying code for {}: {}", request.getEmail(), e.getMessage(), e);
-            return GenericResponse.<VerifyCodeResponse>builder()
-                    .success(false)
-                    .data(null)
-                    .message("Internal server error")
-                    .timestamp(Instant.now())
-                    .status(500)
-                    .build();
+            throw new RuntimeException("Internal server error", e);
         }
     }
 
@@ -244,13 +232,7 @@ public class ForgetPasswordService {
 
         } catch (Exception e) {
             logger.error("Error resetting password for {}: {}", request.getEmail(), e.getMessage(), e);
-            return GenericResponse.<ResetPasswordResponse>builder()
-                    .success(false)
-                    .data(null)
-                    .message("Interner server error")
-                    .timestamp(Instant.now())
-                    .status(500)
-                    .build();
+            throw new RuntimeException("Internal server error", e);
 
         }
     }

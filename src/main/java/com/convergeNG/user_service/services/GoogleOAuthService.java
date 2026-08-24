@@ -93,13 +93,7 @@ public class GoogleOAuthService {
 
         } catch (Exception e) {
             logger.error("Error processing OAuth login: {}", e.getMessage(), e);
-            return GenericResponse.<UserResponse>builder()
-                    .success(false)
-                    .data(null)
-                    .message("Internal server error")
-                    .timestamp(Instant.now())
-                    .status(500)
-                    .build();
+            throw new RuntimeException("Internal server error", e);
         }
     }
 
