@@ -51,6 +51,13 @@ jobs:
           name: test-reports
           path: target/surefire-reports
 
+      - name: Upload JaCoCo coverage report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: jacoco-report
+          path: target/site/jacoco
+
       - name: Static analysis - Spotless (formatting) check
         run: mvn -B com.diffplug.spotless:spotless-maven-plugin:2.32.0:check
 
