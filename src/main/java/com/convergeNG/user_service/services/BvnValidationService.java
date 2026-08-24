@@ -68,10 +68,12 @@ public class BvnValidationService {
 
         } catch (RestClientException e) {
             logger.error("Error calling BVN validation API: {}", e.getMessage(), e);
-            return new BvnValidationResponse(false, "BVN validation service error", "ERROR");
+            throw new com.convergeNG.user_service.exceptions.ThirdPartyApiException(
+                    "BVN validation service error: " + e.getMessage(), "BVN_VALIDATION_SERVICE", 503);
         } catch (Exception e) {
             logger.error("Unexpected error during BVN validation: {}", e.getMessage(), e);
-            return new BvnValidationResponse(false, "BVN validation failed", "ERROR");
+            throw new com.convergeNG.user_service.exceptions.ThirdPartyApiException(
+                    "BVN validation processing error: " + e.getMessage(), "BVN_VALIDATION_SERVICE", 500);
         }
     }
 

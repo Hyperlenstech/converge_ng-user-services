@@ -68,10 +68,12 @@ public class NinValidationService {
 
         } catch (RestClientException e) {
             logger.error("Error calling NIN validation API: {}", e.getMessage(), e);
-            return new NinValidationResponse(false, "NIN validation service error", "ERROR");
+            throw new com.convergeNG.user_service.exceptions.ThirdPartyApiException(
+                    "NIN validation service error: " + e.getMessage(), "NIN_VALIDATION_SERVICE", 503);
         } catch (Exception e) {
             logger.error("Unexpected error during NIN validation: {}", e.getMessage(), e);
-            return new NinValidationResponse(false, "NIN validation failed", "ERROR");
+            throw new com.convergeNG.user_service.exceptions.ThirdPartyApiException(
+                    "NIN validation processing error: " + e.getMessage(), "NIN_VALIDATION_SERVICE", 500);
         }
     }
 

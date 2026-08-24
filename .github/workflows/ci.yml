@@ -44,6 +44,13 @@ jobs:
       - name: Run Maven verify (build + tests)
         run: mvn -B verify
 
+      - name: Upload test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-reports
+          path: target/surefire-reports
+
       - name: Static analysis - Spotless (formatting) check
         run: mvn -B com.diffplug.spotless:spotless-maven-plugin:2.32.0:check
 

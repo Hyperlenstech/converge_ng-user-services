@@ -70,10 +70,12 @@ public class AddressValidationService {
             
         } catch (RestClientException e) {
             logger.error("Error calling address validation API: {}", e.getMessage(), e);
-            return new ValidationResponse(false, "Address validation service error", "ERROR");
+            throw new com.convergeNG.user_service.exceptions.ThirdPartyApiException(
+                    "Address validation service error: " + e.getMessage(), "ADDRESS_VALIDATION_SERVICE", 503);
         } catch (Exception e) {
             logger.error("Unexpected error during address validation: {}", e.getMessage(), e);
-            return new ValidationResponse(false, "Address validation failed", "ERROR");
+            throw new com.convergeNG.user_service.exceptions.ThirdPartyApiException(
+                    "Address validation processing error: " + e.getMessage(), "ADDRESS_VALIDATION_SERVICE", 500);
         }
     }
     
