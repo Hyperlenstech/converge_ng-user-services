@@ -4,6 +4,7 @@ import jakarta.mail.MessagingException;
 import jakarta.mail.internet.MimeMessage;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.amqp.AmqpException;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -16,6 +17,9 @@ import org.springframework.web.servlet.view.freemarker.FreeMarkerConfigurer;
 
 import com.convergeNG.user_service.dto.EmailMessage;
 
+import freemarker.template.TemplateException;
+
+import java.io.IOException;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -50,53 +54,45 @@ public class NotificationService {
      * Sends or simulates a welcome email.
      */
     public void sendWelcomeEmail(String to, String firstName, String lastName, String username) {
-        try {
-            Map<String, Object> variables = new HashMap<>();
-            variables.put("firstName", firstName);
-            variables.put("lastName", lastName);
-            variables.put("username", username);
-            variables.put("email", to);
-            variables.put("accountType", "Standard User");
-            variables.put("registrationDate", java.time.LocalDateTime.now().toString());
-            variables.put("loginUrl", baseUrl + "/login");
+        Map<String, Object> variables = new HashMap<>();
+        variables.put("firstName", firstName);
+        variables.put("lastName", lastName);
+        variables.put("username", username);
+        variables.put("email", to);
+        variables.put("accountType", "Standard User");
+        variables.put("registrationDate", java.time.LocalDateTime.now().toString());
+        variables.put("loginUrl", baseUrl + "/login");
 
-            EmailMessage emailMessage = new EmailMessage(
-                    to,
-                    "Welcome to " + appName + "! 🎉",
-                    "welcome-email.html",
-                    variables,
-                    null, 0, "WELCOME"
-            );
+        EmailMessage emailMessage = new EmailMessage(
+                to,
+                "Welcome to " + appName + "! 🎉",
+                "welcome-email.html",
+                variables,
+                null, 0, "WELCOME"
+        );
 
-            sendOrSimulate(emailMessage);
-        } catch (Exception e) {
-            logger.error("❌ Error preparing welcome email for {}: {}", to, e.getMessage(), e);
-        }
+        sendOrSimulate(emailMessage);
     }
 
     /**
      * Sends or simulates a password reset email.
      */
     public void sendForgetPasswordEmail(String to, String firstName, String lastName, String verificationCode) {
-        try {
-            Map<String, Object> variables = new HashMap<>();
-            variables.put("firstName", firstName);
-            variables.put("lastName", lastName);
-            variables.put("email", to);
-            variables.put("verificationCode", verificationCode);
+        Map<String, Object> variables = new HashMap<>();
+        variables.put("firstName", firstName);
+        variables.put("lastName", lastName);
+        variables.put("email", to);
+        variables.put("verificationCode", verificationCode);
 
-            EmailMessage emailMessage = new EmailMessage(
-                    to,
-                    "Password Reset Code - " + appName,
-                    "forget-password-email.html",
-                    variables,
-                    null, 0, "FORGET_PASSWORD"
-            );
+        EmailMessage emailMessage = new EmailMessage(
+                to,
+                "Password Reset Code - " + appName,
+                "forget-password-email.html",
+                variables,
+                null, 0, "FORGET_PASSWORD"
+        );
 
-            sendOrSimulate(emailMessage);
-        } catch (Exception e) {
-            logger.error("❌ Error preparing password reset email for {}: {}", to, e.getMessage(), e);
-        }
+        sendOrSimulate(emailMessage);
     }
 
     /**
@@ -116,8 +112,11 @@ public class NotificationService {
                 logger.warn("⚠️ RabbitMQ not available, sending directly...");
                 sendEmailDirectly(emailMessage);
             }
-        } catch (Exception e) {
-            logger.warn("⚠️ RabbitMQ unavailable, simulating email send instead: {}", e.getMessage());
+        } catch (AmqpException e) {
+            logger.warn("⚠️ RabbitMQ unavailable (AmqpException), simulating email send instead: {}", e.getMessage());
+            logSimulation(emailMessage);
+        } catch (RuntimeException e) {
+            logger.warn("⚠️ Unexpected error while queuing email, simulating send: {}", e.getMessage());
             logSimulation(emailMessage);
         }
     }
@@ -166,7 +165,7 @@ public class NotificationService {
                     freemarkerConfigurer.getConfiguration().getTemplate(templateName),
                     variables
             );
-        } catch (Exception e) {
+        } catch (IOException | TemplateException e) {
             logger.error("❌ Error processing template {}: {}", templateName, e.getMessage(), e);
             return "Error generating template.";
         }

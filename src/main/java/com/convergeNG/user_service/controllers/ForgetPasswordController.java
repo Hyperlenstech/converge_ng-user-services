@@ -55,17 +55,10 @@ public class ForgetPasswordController {
 
     @GetMapping("/status/{email}")
     public ResponseEntity<Map<String, Object>> getPasswordResetStatus(@PathVariable String email) {
-        try {
-            Map<String, Object> status = new HashMap<>();
-            status.put("email", email);
-            status.put("canRequestReset", true);
-            status.put("message", "Password reset is available");
-            return ResponseEntity.ok(status);
-        } catch (Exception e) {
-            Map<String, Object> error = new HashMap<>();
-            error.put("email", email);
-            error.put("error", "Failed to check status: " + e.getMessage());
-            return ResponseEntity.badRequest().body(error);
-        }
+        Map<String, Object> status = new HashMap<>();
+        status.put("email", email);
+        status.put("canRequestReset", true);
+        status.put("message", "Password reset is available");
+        return ResponseEntity.ok(status);
     }
 }

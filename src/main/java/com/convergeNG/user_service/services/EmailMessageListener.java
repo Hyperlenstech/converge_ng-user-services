@@ -74,17 +74,12 @@ public class EmailMessageListener {
             autoStartup = "true"
     )
     public void handleEmailMessage(EmailMessage emailMessage) {
-        try {
-            logger.info("📩 Received email message for: {}", emailMessage.getTo());
-            if (notificationService != null) {
-                notificationService.sendEmailDirectly(emailMessage);
-                logger.info("✅ Email processed successfully for: {}", emailMessage.getTo());
-            } else {
-                logger.warn("⚠️ NotificationService unavailable — skipping email for {}", emailMessage.getTo());
-            }
-        } catch (Exception e) {
-            logger.error("❌ Error processing email for {}: {}", emailMessage.getTo(), e.getMessage(), e);
-            throw e;
+        logger.info("📩 Received email message for: {}", emailMessage.getTo());
+        if (notificationService != null) {
+            notificationService.sendEmailDirectly(emailMessage);
+            logger.info("✅ Email processed successfully for: {}", emailMessage.getTo());
+        } else {
+            logger.warn("⚠️ NotificationService unavailable — skipping email for {}", emailMessage.getTo());
         }
     }
 
